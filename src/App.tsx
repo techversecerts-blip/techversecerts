@@ -8,10 +8,13 @@ import { Footer } from './components/Footer';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer, type CartItem } from './components/CartDrawer';
 import { CheckoutPage } from './components/CheckoutPage';
+import { LegalPages, type LegalPageType } from './components/LegalPages';
 import { PRODUCTS, type Product, type ProductVariant } from './data/catalog';
 
+type ViewState = 'store' | 'checkout' | LegalPageType;
+
 export default function App() {
-  const [view, setView] = useState<'store' | 'checkout'>('store');
+  const [view, setView] = useState<ViewState>('store');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedBrand, setSelectedBrand] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -60,6 +63,11 @@ export default function App() {
     }
   };
 
+  const openLegalPage = (page: LegalPageType) => {
+    setView(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
   const cartTotal = cart.reduce((sum, i) => sum + i.variant.totalPrice * i.quantity, 0);
 
@@ -84,6 +92,7 @@ export default function App() {
           setSelectedBrand(b);
           setSelectedCategory('All');
         }}
+        onOpenLegalPage={openLegalPage}
       />
 
       <main className="flex-1">
@@ -98,6 +107,15 @@ export default function App() {
             onRemove={handleRemove}
             onAddInstallService={handleAddInstallService}
             onClearCart={() => setCart([])}
+          />
+        ) : view !== 'store' ? (
+          <LegalPages
+            page={view}
+            onBack={() => {
+              setView('store');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onNavigate={openLegalPage}
           />
         ) : (
           <>
@@ -155,6 +173,7 @@ export default function App() {
           setSelectedBrand(b);
           setSelectedCategory('All');
         }}
+        onOpenLegalPage={openLegalPage}
       />
 
       <ProductModal

@@ -7,10 +7,12 @@ import {
   Menu,
   X,
   Mail,
+  Phone,
   Sparkles,
   Zap,
 } from 'lucide-react';
 import { Logo } from './Logo';
+import type { LegalPageType } from './LegalPages';
 
 interface HeaderProps {
   searchQuery: string;
@@ -20,6 +22,7 @@ interface HeaderProps {
   onOpenCart: () => void;
   onSelectCategory: (category: string) => void;
   onSelectBrand: (brand: string) => void;
+  onOpenLegalPage: (page: LegalPageType) => void;
 }
 
 const NAV_CATEGORIES = [
@@ -43,6 +46,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCart,
   onSelectCategory,
   onSelectBrand,
+  onOpenLegalPage,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [catDropdownOpen, setCatDropdownOpen] = useState(false);
@@ -72,6 +76,13 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </div>
           <div className="flex items-center gap-3 shrink-0">
+            <a
+              href="tel:+12819046776"
+              className="hidden md:inline-flex items-center gap-1.5 text-indigo-100 hover:text-cyan-300 transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 text-emerald-400" />
+              +1 (281) 904-6776
+            </a>
             <a
               href="mailto:support@techversecerts.com"
               className="hidden sm:inline-flex items-center gap-1.5 text-indigo-100 hover:text-cyan-300 transition-colors"
@@ -182,6 +193,13 @@ export const Header: React.FC<HeaderProps> = ({
             <Sparkles className="w-3.5 h-3.5 text-violet-500" />
             Compare SSL
           </a>
+          <button
+            type="button"
+            onClick={() => onOpenLegalPage('contact')}
+            className="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50 transition-colors cursor-pointer"
+          >
+            Contact
+          </button>
         </nav>
 
         {/* Search + Vibrant Cart CTA */}
