@@ -7,6 +7,7 @@ import {
   Info,
   Check,
   Award,
+  Zap,
 } from 'lucide-react';
 import type { Product, ProductVariant } from '../data/catalog';
 import { BrandBadge } from './BrandBadge';
@@ -14,6 +15,7 @@ import { BrandBadge } from './BrandBadge';
 interface ProductCardProps {
   product: Product;
   onAddToCart: (product: Product, variant: ProductVariant) => void;
+  onBuyNow: (product: Product, variant: ProductVariant) => void;
   onOpenDetails: (product: Product) => void;
 }
 
@@ -53,6 +55,7 @@ const TIER_ACCENT: Record<string, { bar: string; badge: string; btn: string }> =
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   onAddToCart,
+  onBuyNow,
   onOpenDetails,
 }) => {
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -97,7 +100,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   return (
     <div className="group bg-white rounded-2xl border border-indigo-100/90 hover:border-indigo-300 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between overflow-hidden">
-      {/* Vivid Top Accent Bar */}
       <div className={`h-1.5 w-full bg-gradient-to-r ${tier.bar}`} />
 
       <div className="p-5 flex-1 flex flex-col">
@@ -205,31 +207,43 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-indigo-100 text-xs font-bold text-indigo-600 hover:bg-indigo-50 cursor-pointer transition-colors"
           >
             <Info className="w-3.5 h-3.5" />
-            Specs
+            Details
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={handleAdd}
-          className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-extrabold transition-all cursor-pointer shadow-sm ${
-            justAdded
-              ? 'bg-emerald-600 text-white'
-              : `bg-gradient-to-r ${tier.btn} text-white`
-          }`}
-        >
-          {justAdded ? (
-            <>
-              <Check className="w-4 h-4" />
-              Added to Cart
-            </>
-          ) : (
-            <>
-              <ShoppingCart className="w-4 h-4" />
-              Add to Cart
-            </>
-          )}
-        </button>
+        {/* Separate Add to Cart & Buy Now Buttons */}
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={handleAdd}
+            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer border ${
+              justAdded
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-white hover:bg-indigo-50 text-indigo-700 border-indigo-200 hover:border-indigo-400'
+            }`}
+          >
+            {justAdded ? (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                Added
+              </>
+            ) : (
+              <>
+                <ShoppingCart className="w-3.5 h-3.5" />
+                Add to Cart
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onBuyNow(product, variant)}
+            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r ${tier.btn} shadow-sm transition-all cursor-pointer`}
+          >
+            <Zap className="w-3.5 h-3.5" />
+            Buy Now
+          </button>
+        </div>
       </div>
     </div>
   );

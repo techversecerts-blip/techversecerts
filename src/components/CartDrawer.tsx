@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   X,
   Trash2,
@@ -7,7 +7,6 @@ import {
   ShoppingBag,
   ShieldCheck,
   Wrench,
-  CheckCircle2,
   ArrowRight,
 } from 'lucide-react';
 import type { Product, ProductVariant } from '../data/catalog';
@@ -25,8 +24,8 @@ interface CartDrawerProps {
   onClose: () => void;
   onUpdateQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
-  onClear: () => void;
   onAddInstallService: () => void;
+  onProceedToCheckout: () => void;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -35,22 +34,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onClose,
   onUpdateQty,
   onRemove,
-  onClear,
   onAddInstallService,
+  onProceedToCheckout,
 }) => {
-  const [checkoutDone, setCheckoutDone] = useState(false);
-  const [domainInput, setDomainInput] = useState('');
-  const [emailInput, setEmailInput] = useState('');
-
   if (!open) return null;
 
   const subtotal = items.reduce((sum, i) => sum + i.variant.totalPrice * i.quantity, 0);
   const hasInstallService = items.some((i) => i.product.slug === 'ssl-installation-service');
-
-  const handleCheckout = (e: React.FormEvent) => {
-    e.preventDefault();
-    setCheckoutDone(true);
-  };
 
   return (
     <div
@@ -61,53 +51,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="w-5 h-5 text-sky-600" />
+            <ShoppingBag className="w-5 h-5 text-indigo-600" />
             <h3 className="font-display font-extrabold text-lg text-slate-900">
               Your Security Cart
             </h3>
           </div>
           <button
             type="button"
-            onClick={() => {
-              setCheckoutDone(false);
-              onClose();
-            }}
+            onClick={onClose}
             className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
-          {checkoutDone ? (
-            <div className="text-center py-10 space-y-4">
-              <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-8 h-8" />
-              </div>
-              <h4 className="font-display text-xl font-extrabold text-slate-900">
-                Demo Order Submitted!
-              </h4>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                This is a live storefront demo for <strong>TechVerse LLC</strong> (techversecerts.com).
-                Once your payment gateway (Stripe / PayPal) is connected, customers will complete checkout and receive instant certificate provisioning instructions.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setCheckoutDone(false);
-                  onClear();
-                  onClose();
-                }}
-                className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold cursor-pointer"
-              >
-                Continue Browsing
-              </button>
-            </div>
-          ) : items.length === 0 ? (
+          {items.length === 0 ? (
             <div className="text-center py-16 space-y-3">
               <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
                 <ShoppingBag className="w-7 h-7" />
@@ -122,17 +83,22 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               {items.map((item) => (
                 <div
                   key={item.key}
-                  className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3"
+                  className="p-4 rounded-xl border border-indigo-100 bg-slate-50/70 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-sky-600">
-                        {item.product.brand}
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
+                        {item.product.brand} · {item.product.validationType}
                       </div>
                       <div className="text-sm font-bold text-slate-900 leading-snug">
                         {item.product.name}
                       </div>
-                      <div className="text-xs text-slate-500 mt-0.5">{item.variant.label}</div>
+                      <div className="text-xs text-slate-500 mt-0.5">
+                        {item.variant.label}
+                        {item.product.warranty && item.product.warranty !== 'N/A'
+                          ? ` · Warranty: ${item.product.warranty}`
+                          : ''}
+                      </div>
                     </div>
                     <button
                       type="button"
@@ -169,11 +135,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               ))}
 
-              {/* Optional SSL Installation Service Upsell */}
               {!hasInstallService && (
-                <div className="p-4 rounded-xl bg-sky-50 border border-sky-200 flex items-start justify-between gap-3">
+                <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
-                    <Wrench className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+                    <Wrench className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
                     <div>
                       <div className="text-xs font-bold text-slate-900">
                         Add Managed SSL Installation?
@@ -186,47 +151,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <button
                     type="button"
                     onClick={onAddInstallService}
-                    className="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold shrink-0 cursor-pointer"
                   >
                     + Add
                   </button>
                 </div>
               )}
-
-              {/* Quick Domain & Email for Order */}
-              <form id="demo-checkout-form" onSubmit={handleCheckout} className="space-y-3 pt-2">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Primary Domain to Secure (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={domainInput}
-                    onChange={(e) => setDomainInput(e.target.value)}
-                    placeholder="e.g. yourcompany.com"
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Order Confirmation Email
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
-                    placeholder="you@domain.com"
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500"
-                  />
-                </div>
-              </form>
             </>
           )}
         </div>
 
-        {/* Footer */}
-        {items.length > 0 && !checkoutDone && (
+        {items.length > 0 && (
           <div className="p-6 border-t border-slate-200 bg-slate-50 space-y-3">
             <div className="flex items-center justify-between text-sm">
               <span className="font-semibold text-slate-600">Subtotal (USD)</span>
@@ -235,11 +170,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </span>
             </div>
             <button
-              type="submit"
-              form="demo-checkout-form"
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-sm transition-all cursor-pointer"
+              type="button"
+              onClick={() => {
+                onClose();
+                onProceedToCheckout();
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-extrabold text-sm shadow-md transition-all cursor-pointer"
             >
-              Proceed to Secure Checkout
+              Proceed to Full Checkout
               <ArrowRight className="w-4 h-4" />
             </button>
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">

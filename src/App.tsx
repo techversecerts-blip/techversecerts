@@ -7,9 +7,11 @@ import { ComparisonSection } from './components/ComparisonSection';
 import { Footer } from './components/Footer';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer, type CartItem } from './components/CartDrawer';
+import { CheckoutPage } from './components/CheckoutPage';
 import { PRODUCTS, type Product, type ProductVariant } from './data/catalog';
 
 export default function App() {
+  const [view, setView] = useState<'store' | 'checkout'>('store');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedBrand, setSelectedBrand] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -26,6 +28,17 @@ export default function App() {
       }
       return [...prev, { key, product, variant, quantity: 1 }];
     });
+  };
+
+  const handleBuyNow = (product: Product, variant: ProductVariant) => {
+    const key = `${product.slug}__${variant.id}`;
+    setCart((prev) => {
+      const existing = prev.find((i) => i.key === key);
+      if (existing) return prev;
+      return [...prev, { key, product, variant, quantity: 1 }];
+    });
+    setView('checkout');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleUpdateQty = (key: string, delta: number) => {
@@ -54,67 +67,91 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <Header
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(q) => {
+          setSearchQuery(q);
+          if (view !== 'store') setView('store');
+        }}
         cartCount={cartCount}
         cartTotal={cartTotal}
         onOpenCart={() => setCartOpen(true)}
         onSelectCategory={(c) => {
+          setView('store');
           setSelectedCategory(c);
           setSelectedBrand('All');
         }}
         onSelectBrand={(b) => {
+          setView('store');
           setSelectedBrand(b);
           setSelectedCategory('All');
         }}
       />
 
       <main className="flex-1">
-        <HeroSlider
-          onFilterAction={({ category, brand }) => {
-            if (category) {
-              setSelectedCategory(category);
-              setSelectedBrand('All');
-            }
-            if (brand) {
-              setSelectedBrand(brand);
-              setSelectedCategory('All');
-            }
-          }}
-        />
+        {view === 'checkout' ? (
+          <CheckoutPage
+            items={cart}
+            onBack={() => {
+              setView('store');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onUpdateQty={handleUpdateQty}
+            onRemove={handleRemove}
+            onAddInstallService={handleAddInstallService}
+            onClearCart={() => setCart([])}
+          />
+        ) : (
+          <>
+            <HeroSlider
+              onFilterAction={({ category, brand }) => {
+                if (category) {
+                  setSelectedCategory(category);
+                  setSelectedBrand('All');
+                }
+                if (brand) {
+                  setSelectedBrand(brand);
+                  setSelectedCategory('All');
+                }
+              }}
+            />
 
-        <CategoryGrid
-          selectedCategory={selectedCategory}
-          onSelectCategory={(c) => {
-            setSelectedCategory(c);
-            setSelectedBrand('All');
-          }}
-        />
+            <CategoryGrid
+              selectedCategory={selectedCategory}
+              onSelectCategory={(c) => {
+                setSelectedCategory(c);
+                setSelectedBrand('All');
+              }}
+            />
 
-        <ProductCatalog
-          selectedCategory={selectedCategory}
-          selectedBrand={selectedBrand}
-          searchQuery={searchQuery}
-          onSelectCategory={setSelectedCategory}
-          onSelectBrand={setSelectedBrand}
-          onSearchChange={setSearchQuery}
-          onAddToCart={handleAddToCart}
-          onOpenDetails={(p) => setActiveProduct(p)}
-        />
+            <ProductCatalog
+              selectedCategory={selectedCategory}
+              selectedBrand={selectedBrand}
+              searchQuery={searchQuery}
+              onSelectCategory={setSelectedCategory}
+              onSelectBrand={setSelectedBrand}
+              onSearchChange={setSearchQuery}
+              onAddToCart={handleAddToCart}
+              onBuyNow={handleBuyNow}
+              onOpenDetails={(p) => setActiveProduct(p)}
+            />
 
-        <ComparisonSection
-          onSelectCategory={(c) => {
-            setSelectedCategory(c);
-            setSelectedBrand('All');
-          }}
-        />
+            <ComparisonSection
+              onSelectCategory={(c) => {
+                setSelectedCategory(c);
+                setSelectedBrand('All');
+              }}
+            />
+          </>
+        )}
       </main>
 
       <Footer
         onSelectCategory={(c) => {
+          setView('store');
           setSelectedCategory(c);
           setSelectedBrand('All');
         }}
         onSelectBrand={(b) => {
+          setView('store');
           setSelectedBrand(b);
           setSelectedCategory('All');
         }}
@@ -124,6 +161,7 @@ export default function App() {
         product={activeProduct}
         onClose={() => setActiveProduct(null)}
         onAddToCart={handleAddToCart}
+        onBuyNow={handleBuyNow}
       />
 
       <CartDrawer
@@ -132,8 +170,11 @@ export default function App() {
         onClose={() => setCartOpen(false)}
         onUpdateQty={handleUpdateQty}
         onRemove={handleRemove}
-        onClear={() => setCart([])}
         onAddInstallService={handleAddInstallService}
+        onProceedToCheckout={() => {
+          setView('checkout');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
     </div>
   );

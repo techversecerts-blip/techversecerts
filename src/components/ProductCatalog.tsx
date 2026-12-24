@@ -11,6 +11,7 @@ interface ProductCatalogProps {
   onSelectBrand: (b: string) => void;
   onSearchChange: (q: string) => void;
   onAddToCart: (product: Product, variant: ProductVariant) => void;
+  onBuyNow: (product: Product, variant: ProductVariant) => void;
   onOpenDetails: (product: Product) => void;
 }
 
@@ -24,6 +25,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   onSelectBrand,
   onSearchChange,
   onAddToCart,
+  onBuyNow,
   onOpenDetails,
 }) => {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
@@ -177,6 +179,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                   key={product.slug}
                   product={product}
                   onAddToCart={onAddToCart}
+                  onBuyNow={onBuyNow}
                   onOpenDetails={onOpenDetails}
                 />
               ))}
