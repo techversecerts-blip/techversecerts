@@ -1,25 +1,39 @@
 import React from 'react';
 import { Logo } from './Logo';
 import { Mail, Globe, ShieldCheck, Lock, Sparkles, Phone, MapPin } from 'lucide-react';
-import { COMPANY_INFO, type LegalPageType } from './LegalPages';
+import { COMPANY_INFO } from './LegalPages';
+import { VIEW_TO_PATH, type ViewState } from '../App';
 
 interface FooterProps {
   onSelectCategory: (cat: string) => void;
   onSelectBrand: (brand: string) => void;
-  onOpenLegalPage: (page: LegalPageType) => void;
+  onNavigate: (view: ViewState) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onSelectCategory,
   onSelectBrand,
-  onOpenLegalPage,
+  onNavigate,
 }) => {
   const jump = (fn: () => void) => {
     fn();
     setTimeout(() => {
       document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
-    }, 50);
+    }, 60);
   };
+
+  const navLink = (view: ViewState, label: string) => (
+    <a
+      href={VIEW_TO_PATH[view]}
+      onClick={(e) => {
+        e.preventDefault();
+        onNavigate(view);
+      }}
+      className="text-indigo-200/80 hover:text-cyan-300 transition-colors"
+    >
+      {label}
+    </a>
+  );
 
   return (
     <footer className="relative bg-gradient-to-br from-[#0F0B2E] via-[#171342] to-[#0A192F] text-slate-300 overflow-hidden">
@@ -115,25 +129,12 @@ export const Footer: React.FC<FooterProps> = ({
               Company &amp; Policies
             </h4>
             <ul className="space-y-2 text-sm mb-4">
-              {(
-                [
-                  ['about', 'About TechVerse LLC'],
-                  ['contact', 'Contact Support'],
-                  ['refund', '30-Day Refund Policy'],
-                  ['terms', 'Terms of Service'],
-                  ['privacy', 'Privacy Policy'],
-                ] as [LegalPageType, string][]
-              ).map(([id, label]) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    onClick={() => onOpenLegalPage(id)}
-                    className="text-indigo-200/80 hover:text-cyan-300 transition-colors cursor-pointer"
-                  >
-                    {label}
-                  </button>
-                </li>
-              ))}
+              <li>{navLink('pricing', 'Pricing Plans')}</li>
+              <li>{navLink('about', 'About TechVerse LLC')}</li>
+              <li>{navLink('contact', 'Contact Us')}</li>
+              <li>{navLink('refund', 'Refund Policy')}</li>
+              <li>{navLink('terms', 'Terms & Conditions')}</li>
+              <li>{navLink('privacy', 'Privacy Policy')}</li>
             </ul>
             <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm space-y-2">
               <div className="flex items-center gap-2 text-xs text-emerald-300 font-bold">
@@ -157,16 +158,12 @@ export const Footer: React.FC<FooterProps> = ({
             &copy; {new Date().getFullYear()}{' '}
             <span className="text-white font-semibold">{COMPANY_INFO.legalName}</span> · {COMPANY_INFO.address}
           </div>
-          <div className="flex items-center gap-5">
-            <button type="button" onClick={() => onOpenLegalPage('privacy')} className="hover:text-white transition-colors cursor-pointer">
-              Privacy Policy
-            </button>
-            <button type="button" onClick={() => onOpenLegalPage('terms')} className="hover:text-white transition-colors cursor-pointer">
-              Terms of Service
-            </button>
-            <button type="button" onClick={() => onOpenLegalPage('refund')} className="hover:text-white transition-colors cursor-pointer">
-              Refund Policy
-            </button>
+          <div className="flex flex-wrap items-center gap-5">
+            {navLink('pricing', 'Pricing')}
+            {navLink('privacy', 'Privacy Policy')}
+            {navLink('terms', 'Terms & Conditions')}
+            {navLink('refund', 'Refund Policy')}
+            {navLink('contact', 'Contact Us')}
           </div>
         </div>
       </div>

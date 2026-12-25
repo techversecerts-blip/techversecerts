@@ -12,7 +12,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { Logo } from './Logo';
-import type { LegalPageType } from './LegalPages';
+import { VIEW_TO_PATH, type ViewState } from '../App';
 
 interface HeaderProps {
   searchQuery: string;
@@ -22,7 +22,7 @@ interface HeaderProps {
   onOpenCart: () => void;
   onSelectCategory: (category: string) => void;
   onSelectBrand: (brand: string) => void;
-  onOpenLegalPage: (page: LegalPageType) => void;
+  onNavigate: (view: ViewState) => void;
 }
 
 const NAV_CATEGORIES = [
@@ -46,7 +46,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCart,
   onSelectCategory,
   onSelectBrand,
-  onOpenLegalPage,
+  onNavigate,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [catDropdownOpen, setCatDropdownOpen] = useState(false);
@@ -100,11 +100,11 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Main Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         <a
-          href="#top"
+          href="/"
           className="shrink-0 focus:outline-none"
           onClick={(e) => {
             e.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            onNavigate('store');
           }}
         >
           <Logo variant="light" />
@@ -181,25 +181,36 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           <a
-            href="#categories"
-            className="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50 transition-colors"
-          >
-            Categories
-          </a>
-          <a
-            href="#compare"
+            href={VIEW_TO_PATH.pricing}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('pricing');
+            }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50 transition-colors"
           >
             <Sparkles className="w-3.5 h-3.5 text-violet-500" />
-            Compare SSL
+            Pricing
           </a>
-          <button
-            type="button"
-            onClick={() => onOpenLegalPage('contact')}
-            className="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50 transition-colors cursor-pointer"
+          <a
+            href={VIEW_TO_PATH.about}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('about');
+            }}
+            className="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50 transition-colors"
+          >
+            About
+          </a>
+          <a
+            href={VIEW_TO_PATH.contact}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('contact');
+            }}
+            className="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-indigo-700 hover:bg-indigo-50 transition-colors"
           >
             Contact
-          </button>
+          </a>
         </nav>
 
         {/* Search + Vibrant Cart CTA */}

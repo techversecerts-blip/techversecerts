@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { HeroSlider } from './components/HeroSlider';
 import { CategoryGrid } from './components/CategoryGrid';
@@ -9,18 +9,57 @@ import { ProductModal } from './components/ProductModal';
 import { CartDrawer, type CartItem } from './components/CartDrawer';
 import { CheckoutPage } from './components/CheckoutPage';
 import { LegalPages, type LegalPageType } from './components/LegalPages';
+import { PricingPage } from './components/PricingPage';
 import { PRODUCTS, type Product, type ProductVariant } from './data/catalog';
 
-type ViewState = 'store' | 'checkout' | LegalPageType;
+export type ViewState = 'store' | 'pricing' | 'checkout' | LegalPageType;
+
+export const VIEW_TO_PATH: Record<ViewState, string> = {
+  store: '/',
+  pricing: '/pricing',
+  checkout: '/checkout',
+  about: '/about',
+  contact: '/contact',
+  privacy: '/privacy-policy',
+  terms: '/terms-of-service',
+  refund: '/refund-policy',
+};
+
+function pathToView(pathname: string): ViewState {
+  const clean = pathname.replace(/\/+$/, '').toLowerCase() || '/';
+  if (clean === '/pricing') return 'pricing';
+  if (clean === '/checkout') return 'checkout';
+  if (clean === '/about' || clean === '/about-us') return 'about';
+  if (clean === '/contact' || clean === '/contact-us') return 'contact';
+  if (clean === '/privacy' || clean === '/privacy-policy') return 'privacy';
+  if (clean === '/terms' || clean === '/terms-of-service' || clean === '/terms-and-conditions') return 'terms';
+  if (clean === '/refund' || clean === '/refund-policy') return 'refund';
+  return 'store';
+}
 
 export default function App() {
-  const [view, setView] = useState<ViewState>('store');
+  const [view, setView] = useState<ViewState>(() => pathToView(window.location.pathname));
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedBrand, setSelectedBrand] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
+
+  useEffect(() => {
+    const onPop = () => setView(pathToView(window.location.pathname));
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const navigateTo = (nextView: ViewState) => {
+    const targetPath = VIEW_TO_PATH[nextView];
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setView(nextView);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleAddToCart = (product: Product, variant: ProductVariant) => {
     const key = `${product.slug}__${variant.id}`;
@@ -40,8 +79,7 @@ export default function App() {
       if (existing) return prev;
       return [...prev, { key, product, variant, quantity: 1 }];
     });
-    setView('checkout');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateTo('checkout');
   };
 
   const handleUpdateQty = (key: string, delta: number) => {
@@ -63,11 +101,6 @@ export default function App() {
     }
   };
 
-  const openLegalPage = (page: LegalPageType) => {
-    setView(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
   const cartTotal = cart.reduce((sum, i) => sum + i.variant.totalPrice * i.quantity, 0);
 
@@ -77,32 +110,35 @@ export default function App() {
         searchQuery={searchQuery}
         onSearchChange={(q) => {
           setSearchQuery(q);
-          if (view !== 'store') setView('store');
+          if (view !== 'store') navigateTo('store');
         }}
         cartCount={cartCount}
         cartTotal={cartTotal}
         onOpenCart={() => setCartOpen(true)}
         onSelectCategory={(c) => {
-          setView('store');
+          navigateTo('store');
           setSelectedCategory(c);
           setSelectedBrand('All');
         }}
         onSelectBrand={(b) => {
-          setView('store');
+          navigateTo('store');
           setSelectedBrand(b);
           setSelectedCategory('All');
         }}
-        onOpenLegalPage={openLegalPage}
+        onNavigate={navigateTo}
       />
 
       <main className="flex-1">
-        {view === 'checkout' ? (
+        {view === 'pricing' ? (
+          <PricingPage
+            onBack={() => navigateTo('store')}
+            onAddToCart={handleAddToCart}
+            onBuyNow={handleBuyNow}
+          />
+        ) : view === 'checkout' ? (
           <CheckoutPage
             items={cart}
-            onBack={() => {
-              setView('store');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onBack={() => navigateTo('store')}
             onUpdateQty={handleUpdateQty}
             onRemove={handleRemove}
             onAddInstallService={handleAddInstallService}
@@ -111,11 +147,8 @@ export default function App() {
         ) : view !== 'store' ? (
           <LegalPages
             page={view}
-            onBack={() => {
-              setView('store');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onNavigate={openLegalPage}
+            onBack={() => navigateTo('store')}
+            onNavigate={(p) => navigateTo(p)}
           />
         ) : (
           <>
@@ -164,16 +197,16 @@ export default function App() {
 
       <Footer
         onSelectCategory={(c) => {
-          setView('store');
+          navigateTo('store');
           setSelectedCategory(c);
           setSelectedBrand('All');
         }}
         onSelectBrand={(b) => {
-          setView('store');
+          navigateTo('store');
           setSelectedBrand(b);
           setSelectedCategory('All');
         }}
-        onOpenLegalPage={openLegalPage}
+        onNavigate={navigateTo}
       />
 
       <ProductModal
@@ -190,10 +223,7 @@ export default function App() {
         onUpdateQty={handleUpdateQty}
         onRemove={handleRemove}
         onAddInstallService={handleAddInstallService}
-        onProceedToCheckout={() => {
-          setView('checkout');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onProceedToCheckout={() => navigateTo('checkout')}
       />
     </div>
   );
